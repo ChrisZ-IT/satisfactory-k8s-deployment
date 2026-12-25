@@ -36,6 +36,5 @@ Note: To patch server just restart the pod.
     - `k describe svc -n satisfactory satisfactory-svc`
 
 ## TODO
-  1. Setup network policies to further lock down who can connect to this server(already doing this via my firewall).
-  2. Setup [vertical pod autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/) since this is a very single core/ram heavy single pod type of deployment. I haven't had any performance issues with this server yet due to the resource limits/requests, but this gives me an excuse to setup metrics server and better monitoring of my other pods.
-  3. Convert all this to a helm chart for an even easier deployment.
+  1. Setup [vertical pod autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/) since this is a very single core/ram heavy single pod type of deployment. I haven't had any performance issues with this server yet due to the resource limits/requests, but this gives me an excuse to setup metrics server and better monitoring of my other pods.
+  2. Convert all this to a helm chart for an even easier deployment.

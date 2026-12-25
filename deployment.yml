@@ -20,6 +20,10 @@ spec:
     spec:
       nodeSelector:
         requiredCPU: high
+      securityContext:
+        runAsUser: 1026
+        runAsGroup: 100
+        runAsNonRoot: true
       volumes:
         - name: satisfactory-gamefiles-volume
           persistentVolumeClaim:
@@ -33,28 +37,23 @@ spec:
         - name: satisfactory-cert
           secret:
             secretName: satisfactory-cert
-        - name: satisfactory-key
-          secret:
-            secretName: satisfactory-cert
       initContainers:
       - name: init-steamcmd
         image: docker.io/steamcmd/steamcmd:ubuntu
         imagePullPolicy: Always
-        command: ['sh', '-c', 'steamcmd +force_install_dir /home/ubuntu/satisfactory-server +login anonymous +app_update 1690800 validate +quit && chown -R 1000:1000 /home/ubuntu']
+        env:
+        - name: HOME
+          value: /tmp
+        command: ['sh', '-c', 'rm -f /data/satisfactory-server/steamapps/appmanifest_1690800.acf && steamcmd +force_install_dir /data/satisfactory-server +login anonymous +app_update 1690800 validate +quit']
         securityContext:
           allowPrivilegeEscalation: true
         volumeMounts:
         - name: satisfactory-gamefiles-volume
-          mountPath: /home/ubuntu/satisfactory-server
-        - name: satisfactory-configs-volume
-          mountPath: /home/ubuntu/.config
+          mountPath: /data/satisfactory-server
       containers:
       - name: satisfactory
         image: docker.io/ubuntu:26.04
         imagePullPolicy: Always
-        securityContext:
-          runAsUser: 1000
-          runAsGroup: 1000
         resources:
           limits:
             cpu: "3"
@@ -72,24 +71,27 @@ spec:
         - containerPort: 8888
           name: 8888-tcp
           protocol: TCP
-        command: ['sh', '-c', '/home/ubuntu/satisfactory-server/FactoryServer.sh']
+        env:
+        - name: HOME
+          value: /data
+        command: ['sh', '-c', 'exec /data/satisfactory-server/FactoryServer.sh']
         volumeMounts:
         - name: satisfactory-gamefiles-volume
-          mountPath: /home/ubuntu/satisfactory-server
+          mountPath: /data/satisfactory-server
         - name: satisfactory-configs-volume
-          mountPath: /home/ubuntu/.config
+          mountPath: /data/.config
         - name: satisfactory-server-configs
-          mountPath: /home/ubuntu/satisfactory-server/FactoryGame/Saved/Config/LinuxServer/Game.ini
+          mountPath: /data/satisfactory-server/FactoryGame/Saved/Config/LinuxServer/Game.ini
           subPath: Game.ini
         - name: satisfactory-cert
-          mountPath: /home/ubuntu/satisfactory/FactoryGame/Certificates/cert_chain.pem
+          mountPath: /data/satisfactory-server/FactoryGame/Certificates/cert_chain.pem
           subPath: tls.crt
-        - name: satisfactory-key
-          mountPath: /home/ubuntu/satisfactory/FactoryGame/Certificates/private_key.pem
+        - name: satisfactory-cert
+          mountPath: /data/satisfactory-server/FactoryGame/Certificates/private_key.pem
           subPath: tls.key
         # - name: satisfactory-server-configs
-        #   mountPath: home/ubuntu/satisfactory/FactoryGame/Saved/Config/LinuxServer/Engine.ini
+        #   mountPath: /data/satisfactory-server/FactoryGame/Saved/Config/LinuxServer/Engine.ini
         #   subPath: Engine.ini
         # - name: satisfactory-server-configs
-        #   mountPath: home/ubuntu/satisfactory/FactoryGame/Saved/Config/LinuxServer/GameUserSettings.ini
+        #   mountPath: /data/satisfactory-server/FactoryGame/Saved/Config/LinuxServer/GameUserSettings.ini
         #   subPath: GameUserSettings.ini

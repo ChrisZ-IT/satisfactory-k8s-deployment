@@ -52,7 +52,7 @@ spec:
           mountPath: /data/satisfactory-server
       containers:
       - name: satisfactory
-        image: docker.io/ubuntu:26.04
+        image: docker.io/debian:stable-slim
         imagePullPolicy: Always
         resources:
           limits:
